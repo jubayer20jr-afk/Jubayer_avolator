@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aviator Master Jubayer - Premium Signal Predictor V2.0</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+    
+    <style>
+        :root {
+            --bg-ultra-dark: #070b19;
+            --surface-card: #0e162c;
+            --input-bg: #131d3a;
+            --neon-pink: #ff1f6d;
+            --neon-green: #00ff66;
+            --neon-cyan: #00f3ff;
+            --neon-gold: #ffaa00;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --border-color: #1e294b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-ultra-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        /* Ultimate Wrapper Container */
+        .app-shell {
+            width: 100%;
+            max-width: 460px;
+            background: var(--surface-card);
+            border-radius: 28px;
+            padding: 25px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), inset 0 1px 2px rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen-view {
+            display: none;
+            animation: fadeInView 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .screen-view.active {
+            display: block;
+        }
+
+        @keyframes fadeInView {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Top Action Bar Global */
+        .top-global-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .lang-badge {
+            background: #ffaa00;
+            color: #000;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            box-shadow: 0 0 10px rgba(255, 170, 0, 0.3);
+        }
+
+        .close-circle-btn {
+            width: 36px;
+            height: 36px;
+            background: var(--neon-pink);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 31, 109, 0.4);
+            border: none;
+            font-size: 16px;
+        }
+
+        /* SCREEN 1: SPLASH & LOGIN DESIGN */
+        .bot-avatar-container {
+            width: 110px;
+            height: 110px;
+            background: rgba(14, 22, 44, 0.6);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 3px solid #bc25ff;
+            box-shadow: 0 0 25px rgba(188, 37, 255, 0.5);
+        }
+
+        .bot-avatar-container img {
+            width: 75px;
+            height: 75px;
+            object-fit: contain;
+        }
+
+        .brand-logo-main {
+            width: 95px;
+            height: 95px;
+            border-radius: 50%;
+            border: 3px solid var(--neon-cyan);
+            margin: 0 auto 15px;
+            display: block;
+            object-fit: cover;
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.4);
+        }
+
+        .app-title-block {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .app-title-block h1 {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        .app-title-block h1 span {
+            color: var(--neon-pink);
+            text-shadow: 0 0 10px rgba(255, 31, 109, 0.3);
+        }
+
+        .app-title-block .sub-master {
+            font-size: 12px;
+            color: var(--neon-cyan);
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        .input-card-field {
+            background: var(--input-bg);
+            border: 1px solid #223463;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+
+        .input-card-field:focus-within {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.15);
+        }
+
+        .input-card-field span {
+            font-size: 20px;
+        }
+
+        .input-card-field input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 16px;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        .input-card-field input::placeholder {
+            color: #566893;
+        }
+
+        .primary-action-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 12px;
+            color: #fff;
+        }
+
+        .btn-gradient-pink {
+            background: linear-gradient(135deg, #ff1f6d 0%, #b30047 100%);
+            box-shadow: 0 8px 24px rgba(255, 31, 109, 0.35);
+        }
+
+        .btn-gradient-pink:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(255, 31, 109, 0.5);
+        }
+
+        .btn-outline-purple {
+            background: transparent;
+            border: 2px solid #a855f7;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.15);
+            color: #fff;
+        }
+
+        .btn-outline-purple:hover {
+            background: rgba(168, 85, 247, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline-green {
+            background: transparent;
+            border: 2px solid var(--neon-green);
+            color: var(--neon-green);
+            box-shadow: 0 4px 15px rgba(0, 255, 102, 0.1);
+        }
+
+        .btn-outline-green:hover {
+            background: rgba(0, 255, 102, 0.05);
+            transform: translateY(-2px);
+        }
+
+        /* SCREEN 2: MAIN DASHBOARD & TIMER WARNING */
+        .warning-glow-box {
+            background: rgba(0, 255, 102, 0.03);
+            border: 1px solid rgba(0, 255, 102, 0.2);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: inset 0 0 20px rgba(0, 255, 102, 0.05);
+        }
+
+        .key-glow-icon {
+            font-size: 36px;
+            color: var(--neon-green);
+            text-shadow: 0 0 15px rgba(0, 255, 102, 0.6);
+            margin-bottom: 10px;
+            display: inline-block;
+            animation: pulseKey 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseKey {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .warning-glow-box p {
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--neon-green);
+            font-weight: 600;
+        }
+
+        /* Countdown Clock Element */
+        .countdown-matrix-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .matrix-unit {
+            background: #090e1d;
+            border: 1px solid #1a2647;
+            padding: 10px;
+            border-radius: 10px;
+            min-width: 65px;
+            text-align: center;
+        }
+
+        .matrix-unit .num-slot {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--neon-green);
+            font-family: monospace;
+        }
+
+        .matrix-unit .lbl-slot {
+            font-size: 9px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-top: 3px;
+            letter-spacing: 0.5px;
+        }
+
+        .info-alert-ribbon {
+            background: rgba(0, 243, 255, 0.06);
+            border-left: 4px solid var(--neon-cyan);
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        /* SCREEN 3: PREMIUM PACKAGES */
+        .package-list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .package-item-card {
+            background: #111a36;
+            border: 2px solid #1e2c56;
+            border-radius: 18px;
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .package-item-card.selected {
+            border-color: var(--neon-gold);
+            background: rgba(255, 170, 0, 0.04);
+            box-shadow: 0 0 20px rgba(255, 170, 0, 0.15);
+        }
+
+        .discount-ribbon {
+            position: absolute;
+            top: -10px;
+            right: 15px;
+            background: linear-gradient(90deg, #ff1f6d, #ff5e00);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 10px;
+            text-transform: uppercase;
+            box-shadow: 0 3px 8px rgba(255, 31, 109, 0.4);
+        }
+
+        .package-left h3 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .package-left p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .package-right {
+            text-align: right;
+        }
+
+        .old-price {
+            font-size: 12px;
+            color: #ef4444;
+            text-decoration: line-through;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .new-price {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--neon-gold);
+        }
+
+        /* SCREEN 4: PAYMENT OPTIONS GATEWAY */
+        .gateway-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 25px;
+        }
+
+        .gateway-tile {
+            background: #fff;
+            color: #000;
+            border-radius: 16px;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 16px;
+            transition: 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .gateway-tile:hover {
+            transform: scale(1.02);
+        }
+
+        .gateway-tile.usdt-style {
+            background: #001329;
+            color: #fff;
+            border: 1px solid #10b981;
+        }
+
+        .gateway-tile .left-side-flex {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .gateway-tile img {
+            height: 28px;
+            object-fit: contain;
+        }
+
+        .gateway-tile .arrow-indicator {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--neon-pink);
+        }
+
+        .gateway-tile.usdt-style .arrow-indicator {
+            color: #10b981;
+        }
+
+        /* SCREEN 5: CHECKOUT DETAILS & SUBMIT FORM */
+        .pink-canvas-box {
+            background: var(--neon-pink);
+            border-radius: 22px;
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(255, 31, 109, 0.25);
+        }
+
+        .pink-canvas-box h2 {
+            font-size: 18px;
+            text-align: center;
+            font-weight: 800;
+            margin-bottom: 18px;
+            letter-spacing: 0.5px;
+            color: #fff;
+        }
+
+        .nested-dark-card {
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 14px;
+            padding: 15px;
+        }
+
+        .instruction-line {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            color: #f1f5f9;
+            font-weight: 500;
+        }
+
+        .instruction-line:last-child {
+            margin-bottom: 0;
+        }
+
+        .instruction-line .bullet-check {
+            color: #fff;
+            font-weight: 900;
+        }
+
+        .instruction-line span b {
+            color: var(--neon-gold);
+            font-family: monospace;
+            font-size: 15px;
+        }
+
+        .inner-copy-badge {
+            background: #fff;
+            color: var(--neon-pink);
+            border: none;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 800;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 8px;
+            text-transform: uppercase;
+            transition: 0.2s;
+            display: inline-block;
+        }
+
+        .inner-copy-badge:active {
+            transform: scale(0.9);
+        }
+
+        .dashed-upload-zone {
+            background: rgba(19, 29, 58, 0.5);
+            border: 2px dashed #223568;
+            border-radius: 16px;
+            padding: 18px;
+            text-align: center;
+            cursor: pointer;
+            color: var(--neon-cyan);
+            font-weight: 700;
+            font-size: 14px;
+            margin-top: 15px;
+            transition: 0.3s;
+        }
+
+        .dashed-upload-zone:hover {
+            border-color: var(--neon-cyan);
+            background: rgba(0, 243, 255, 0.02);
+        }
+
+        #file-ok-banner {
+            font-size: 13px;
+            color: var(--neon-green);
+            text-align: center;
+            margin-top: 8px;
+            display: none;
+            font-weight: 700;
+        }
+
+        /* LOADING & SCREEN 6: LIVE PREDICTOR RADAR SCREEN */
+        .radar-panel-box {
+            width: 210px;
+            height: 210px;
+            margin: 30px auto;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .radar-circle-outer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 3px dashed rgba(0, 243, 255, 0.25);
+            border-radius: 50%;
+            animation: spinRadarCircle 15s linear infinite;
+        }
+
+        .radar-circle-pulse {
+            position: absolute;
+            width: 82%;
+            height: 82%;
+            border: 2px solid rgba(255, 31, 109, 0.35);
+            border-radius: 50%;
+            animation: scaleRadarPulse 2s infinite ease-in-out;
+        }
+
+        .airplane-graphic {
+            position: absolute;
+            top: 15px;
+            width: 32px;
+            height: 32px;
+            opacity: 0.6;
+        }
+
+        .live-numerical-odds {
+            font-size: 44px;
+            font-weight: 900;
+            color: #fff;
+            z-index: 10;
+            font-family: system-ui, sans-serif;
+            transition: 0.3s;
+        }
+
+        .live-numerical-odds.cyan-glow {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 25px rgba(0, 243, 255, 0.7);
+        }
+
+        .live-numerical-odds.pink-glow {
+            color: var(--neon-pink);
+            text-shadow: 0 0 25px rgba(255, 31, 109, 0.7);
+        }
+
+        .logs-footer-tray {
+            margin-top: 30px;
+            background: #080d1a;
+            border: 1px solid #141f3d;
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .logs-title {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .flex-badge-line {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .history-pill {
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            background: #131c35;
+            color: #94a3b8;
+            flex-shrink: 0;
+        }
+
+        .history-pill.jackpot {
+            background: rgba(0, 255, 102, 0.12);
+            color: var(--neon-green);
+            border: 1px solid rgba(0, 255, 102, 0.25);
+        }
+
+        .history-pill.low-cut {
+            background: rgba(255, 31, 109, 0.12);
+            color: var(--neon-pink);
+            border: 1px solid rgba(255, 31, 109, 0.25);
+        }
+
+        @keyframes spinRadarCircle { 100% { transform: rotate(360deg); } }
+        @keyframes scaleRadarPulse { 0%, 100% { transform: scale(0.96); opacity: 0.4; } 50% { transform: scale(1.04); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+
+    <div id="view-auth" class="screen-view active">
+        <div class="bot-avatar-container">
+            <img src="https://i.postimg.cc/sxHYndFC/Screenshot-20260605-195945.png" alt="Robot Icon">
+        </div>
+        <div class="app-title-block">
+            <h1>Aviator Master <span>Jubayer</span></h1>
+            <div class="sub-master">RX SIGNAL 2.0 PREMIUM</div>
+        </div>
+
+        <div class="input-card-field">
+            <span>🔑</span>
+            <input type="text" id="access-key-input" placeholder="ENTER ACCESS KEY">
+        </div>
+
+        <button class="primary-action-btn btn-gradient-pink" onclick="attemptKeyLogin()">➜ LOGIN</button>
+        <button class="primary-action-btn btn-outline-purple" onclick="switchActiveView('view-packages')">🛒 BUY NOW</button>
+        <button class="primary-action-btn btn-outline-green" onclick="window.open('https://t.me/+aNFHYxnueitkZGI9','_blank')">💬 CONTACT SUPPORT</button>
+    </div>
+
+
+    <div id="view-warning" class="screen-view">
+        <div class="top-global-bar">
+            <span class="lang-badge">English</span>
+            <button class="close-circle-btn" onclick="switchActiveView('view-auth')">✕</button>
+        </div>
+
+        <div class="warning-glow-box">
+            <span class="key-glow-icon">🔑</span>
+            <p>অবশ্যই বিকাশ (BKASH) অথবা নগদ (NAGAD) ব্যবহার করতে হবে। লেনদেনের ক্ষেত্রে অবশ্যই সেন্ড মানি করবেন। দয়া করে কম বা বেশি পেমেন্ট করবেন না! সঠিক পরিমাণের চেয়ে কম বা বেশি টাকা পাঠালে আপনি কোনো পাসওয়ার্ড পাবেন না। নিরাপত্তা সতর্কীকরণ: পাসওয়ার্ড পাওয়ার পরে এটি কাউকে শেয়ার করবেন না।</p>
+        </div>
+
+        <div class="countdown-matrix-wrapper">
+            <div class="matrix-unit"><div class="num-slot" id="timer-days">05</div><div class="lbl-slot">Days</div></div>
+            <div class="matrix-unit"><div class="num-slot" id="timer-hours">02</div><div class="lbl-slot">Hours</div></div>
+            <div class="matrix-unit"><div class="num-slot" id="timer-mins">17</div><div class="lbl-slot">Mins</div></div>
+            <div class="matrix-unit"><div class="num-slot" id="timer-secs">48</div><div class="lbl-slot">Secs</div></div>
+        </div>
+
+        <div class="info-alert-ribbon">
+            ℹ আপনি কোন গেমের পাসওয়ার্ড কিনতে চান তা নিচে থেকে নির্বাচন করুন।
+        </div>
+
+        <button class="primary-action-btn btn-gradient-pink" style="background:#111; border:1px solid #333;" disabled>CRASH PREMIUM</button>
+        <button class="primary-action-btn btn-gradient-pink" onclick="switchActiveView('view-site-input')">AVIATOR VIP</button>
+    </div>
+
+
+    <div id="view-site-input" class="screen-view">
+        <div class="top-global-bar">
+            <span class="lang-badge">English</span>
+            <button class="close-circle-btn" onclick="switchActiveView('view-warning')">✕</button>
+        </div>
+
+        <div class="app-title-block" style="text-align:left; margin-bottom:20px;">
+            <h1 style="font-size:20px;">পাসওয়ার্ড কিনুন - <span>AVIATOR</span></h1>
+        </div>
+
+        <div class="info-alert-ribbon" style="border-color:var(--neon-green)">
+            ℹ আপনি যে সাইটে খেলবেন তার সঠিক নাম নিচে বক্সে লিখুন।
+        </div>
+
+        <div class="input-card-field" style="margin-bottom:30px;">
+            <span>🌐</span>
+            <input type="text" id="target-site-name" placeholder="সাইটের নাম লিখুন (যেমন: 1xbet)">
+        </div>
+
+        <button class="primary-action-btn btn-gradient-pink" onclick="validateSiteAndProceed()">পরবর্তী ধাপে যান ❯</button>
+    </div>
+
+
+    <div id="view-packages" class="screen-view">
+        <div class="top-global-bar">
+            <span class="lang-badge">English</span>
+            <button class="close-circle-btn" onclick="switchActiveView('view-auth')">✕</button>
+        </div>
+
+        <div class="app-title-block" style="text-align:left; margin-bottom:20px;">
+            <h1 style="font-size:20px;">প্রিমিয়াম প্যাকেজ নির্বাচন করুন</h1>
+        </div>
+
+        <div class="info-alert-ribbon">
+            ℹ আপনার প্রয়োজন অনুযায়ী পাসওয়ার্ডের মেয়াদ বা প্যাকেজটি নির্বাচন করুন।
+        </div>
+
+        <div class="package-list-container">
+            <div class="package-item-card selected" onclick="selectPackageBlock(this, 2000, '১ দিন')">
+                <div class="discount-ribbon">50% Discount</div>
+                <div class="package-left">
+                    <h3>১ দিন এর SIGNAL পাসওয়ার্ড</h3>
+                    <p>আনলিমিটেড সিগন্যাল</p>
+                </div>
+                <div class="package-right">
+                    <div class="old-price">4000 BDT</div>
+                    <div class="new-price">2000 BDT</div>
+                </div>
+            </div>
+            <div class="package-item-card" onclick="selectPackageBlock(this, 3250, '৩ দিন')">
+                <div class="discount-ribbon">50% Discount</div>
+                <div class="package-left">
+                    <h3>৩ দিন এর SIGNAL পাসওয়ার্ড</h3>
+                    <p>আনলিমিটেড সিগন্যাল</p>
+                </div>
+                <div class="package-right">
+                    <div class="old-price">6500 BDT</div>
+                    <div class="new-price">3250 BDT</div>
+                </div>
+            </div>
+            <div class="package-item-card" onclick="selectPackageBlock(this, 9999, '৭ দিন')">
+                <div class="discount-ribbon">50% Discount</div>
+                <div class="package-left">
+                    <h3>৭ দিন এর SIGNAL পাসওয়ার্ড</h3>
+                    <p>আনলিমিটেড সিগন্যাল</p>
+                </div>
+                <div class="package-right">
+                    <div class="old-price">19998 BDT</div>
+                    <div class="new-price">9999 BDT</div>
+                </div>
+            </div>
+        </div>
+
+        <button class="primary-action-btn btn-gradient-pink" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow:0 6px 20px rgba(16,185,129,0.3);" onclick="switchActiveView('view-gateways')">নিরাপদ চেকআউট</button>
+    </div>
+
+
+    <div id="view-gateways" class="screen-view">
+        <div class="top-global-bar">
+            <span class="lang-badge">English</span>
+            <button class="close-circle-btn" onclick="switchActiveView('view-packages')">✕</button>
+        </div>
+
+        <div class="info-alert-ribbon">
+            ℹ পেমেন্ট সম্পন্ন করতে নিচে থেকে আপনার পছন্দের মাধ্যমটি বেছে নিন।
+        </div>
+
+        <div class="gateway-stack">
+            <div class="gateway-tile" onclick="openFinalCheckout('bkash', '01716988385')">
+                <div class="left-side-flex">
+                    <img src="https://i.postimg.cc/sxHYndFC/Screenshot-20260605-195945.png" style="display:none;"><b style="color:#e2126d">bKash Pay</b>
+                </div>
+                <span class="arrow-indicator">❯</span>
+            </div>
+            <div class="gateway-tile" onclick="openFinalCheckout('nagad', '01716988385')">
+                <div class="left-side-flex">
+                    <b style="color:#f34f22">Nagad Pay</b>
+                </div>
+                <span class="arrow-indicator">❯</span>
+            </div>
+            <div class="gateway-tile usdt-style" onclick="openFinalCheckout('usdt', 'T9zXyZaW...39Xq1')">
+                <div class="left-side-flex">
+                    <span style="color:#10b981; font-size:20px;">₮</span> <b>USDT (TRC20)</b>
+                </div>
+                <span class="arrow-indicator">❯</span>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="view-checkout-form" class="screen-view">
+        <div class="top-global-bar">
+            <span class="lang-badge">English</span>
+            <button class="close-circle-btn" onclick="switchActiveView('view-gateways')">✕</button>
+        </div>
+
+        <div class="pink-canvas-box">
+            <h2 id="checkout-title-render">বিকাশ পেমেন্ট ডিটেইলস</h2>
+            <div class="nested-dark-card">
+                <div class="instruction-line">
+                    <span class="bullet-check">✓</span>
+                    <span id="step-one-txt">*247# ডায়াল করে অথবা bKash অ্যাপে যান।</span>
+                </div>
+                <div class="instruction-line">
+                    <span class="bullet-check">✓</span>
+                    <span>ক্লিক করুন <b style="color:#fff">"Send Money"</b></span>
+                </div>
+                <div class="instruction-line">
+                    <span class="bullet-check">✓</span>
+                    <span>নম্বরঃ <b id="render-target-num">01849170195</b></span>
+                    <button class="inner-copy-badge" onclick="copyTextStr(document.getElementById('render-target-num').innerText)">Copy</button>
+                </div>
+                <div class="instruction-line">
+                    <span class="bullet-check">✓</span>
+                    <span>টাকার পরিমাণঃ <b id="render-target-price">2000</b> ৳</span>
+                    <button class="inner-copy-badge" onclick="copyTextStr(document.getElementById('render-target-price').innerText)">Copy</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-card-field" style="margin-bottom:14px; background:#0b1122;">
+            <input type="text" id="form-user-id" placeholder="ইউজার আইডি / নাম দিন">
+        </div>
+        <div class="input-card-field" style="margin-bottom:14px; background:#0b1122;">
+            <input type="text" id="form-trx-id" placeholder="ট্রানজেকশন আইডি দিন">
+        </div>
+
+        <label class="dashed-upload-zone" for="file-system-input">
+            📂 স্ক্রিনশট আপলোড করুন
+        </label>
+        <input type="file" id="file-system-input" accept="image/*" style="display:none;" onchange="handleFileChangeState()">
+        <div id="file-ok-banner">✓ স্ক্রিনশট ফাইল যুক্ত হয়েছে!</div>
+
+        <button class="primary-action-btn btn-gradient-pink" id="final-submit-btn" style="margin-top:20px;" onclick="uploadCheckoutData()">CONFIRM PAYMENT</button>
+    </div>
+
+
+    <div id="view-pending-gate" class="screen-view" style="text-align:center; padding: 30px 10px;">
+        <div class="radar-circle-pulse" style="position:static; width:75px; height:75px; margin:0 auto 25px; border-color:var(--neon-cyan)"></div>
+        <h2 style="color:var(--neon-cyan); font-size:22px; margin-bottom:12px;">রিকোয়েস্ট পেন্ডিং আছে!</h2>
+        <p style="color:var(--text-secondary); font-size:14px; line-height:1.6;">আপনার পেমেন্ট ডাটাটি সফলভাবে সাবমিট হয়েছে। এডমিন প্যানেল থেকে আপনার স্ক্রিনশট এবং ট্রানজেকশন আইডি ম্যানুয়ালি যাচাই করার পর আপনার ভিআইপি মেম্বারশিপ কি (Access Key) জেনারেট করে দেওয়া হবে। পেজটি বন্ধ না করে অপেক্ষা করুন।</p>
+    </div>
+
+
+    <div id="view-predictor" class="screen-view" style="text-align:center;">
+        <div class="app-title-block" style="margin-bottom:15px;">
+            <div class="sub-master" style="color:var(--neon-pink); letter-spacing:1px; font-size:13px;">★ VIP ROOM OF JUBAYER ★</div>
+            <h1 style="font-size:22px; margin-top:5px;">Aviator Predictor</h1>
+            <p style="color:var(--text-secondary); font-size:12px; margin-top:4px;">Please tap the button</p>
+        </div>
+
+        <div class="radar-panel-box">
+            <div class="radar-circle-outer"></div>
+            <div class="radar-circle-pulse"></div>
+            <div class="live-numerical-odds cyan-glow" id="radar-odds-text">1.00x</div>
+        </div>
+
+        <button class="primary-action-btn btn-gradient-pink" id="prediction-trigger-btn" style="background:linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); width:70%; margin:0 auto 20px; border-radius:30px;" onclick="calculateNextAviatorOdds()">Start</button>
+        <p style="font-size:12px; color:var(--text-secondary); letter-spacing:1px;">Latest V 2.0</p>
+
+        <div class="logs-footer-tray">
+            <div class="logs-title">লাইভ হিস্টোরি লগস (Live Logs)</div>
+            <div class="flex-badge-line" id="history-badge-row">
+                <div class="history-pill low-cut">1.34x</div>
+                <div class="history-pill jackpot">4.20x</div>
+                <div class="history-pill low-cut">1.82x</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // System Configurations 
+    const firebaseConfig = {
+        apiKey: "AIzaSyCuw2qlNyKGWnpRDLgbP2PyFaLOJQB8HSs",
+        authDomain: "ff-tournament-jbr.firebaseapp.com",
+        databaseURL: "https://ff-tournament-jbr-default-rtdb.firebaseio.com",
+        projectId: "ff-tournament-jbr",
+        storageBucket: "ff-tournament-jbr.firebasestorage.app"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const databaseRef = firebase.database();
+    const storageRef = firebase.storage();
+
+    // Internal Memory States
+    let activePackagePrice = 2000;
+    let activePackageDuration = "১ দিন";
+    let selectedMethodType = "";
+    let activeTargetNumber = "";
+    let systemLowCounter = 0; 
+    let liveSessionNodeKey = "";
+
+    // Central Screen State Machine Routing
+    function switchActiveView(viewId) {
+        document.querySelectorAll('.screen-view').forEach(element => {
+            element.classList.remove('active');
+        });
+        document.getElementById(viewId).classList.add('active');
+    }
+
+    // Copy Tool
+    function copyTextStr(textValue) {
+        navigator.clipboard.writeText(textValue);
+        alert("কপি করা হয়েছে: " + textValue);
+    }
+
+    // Global Countdown Clock Loop Engine
+    function initiateCountdownMatrix() {
+        let currentSeconds = 442668; // ৫ দিন, ২ ঘণ্টা, ১৭ মিনিট কাউন্টডাউন ভ্যালু
+        const counterInterval = setInterval(() => {
+            if(currentSeconds <= 0) { clearInterval(counterInterval); return; }
+            currentSeconds--;
+            
+            let days = Math.floor(currentSeconds / 86400);
+            let hours = Math.floor((currentSeconds % 86400) / 3600);
+            let minutes = Math.floor((currentSeconds % 3600) / 60);
+            let seconds = Math.floor(currentSeconds % 60);
+
+            document.getElementById('timer-days').innerText = String(days).padStart(2, '0');
+            document.getElementById('timer-hours').innerText = String(hours).padStart(2, '0');
+            document.getElementById('timer-mins').innerText = String(minutes).padStart(2, '0');
+            document.getElementById('timer-secs').innerText = String(seconds).padStart(2, '0');
+        }, 1000);
+    }
+    initiateCountdownMatrix();
+
+    // Package Node Interface Control
+    function selectPackageBlock(domRef, extractionPrice, textDuration) {
+        document.querySelectorAll('.package-item-card').forEach(card => card.classList.remove('selected'));
+        domRef.classList.add('selected');
+        activePackagePrice = extractionPrice;
+        activePackageDuration = textDuration;
+    }
+
+    // Validate Game Site State Input
+    function validateSiteAndProceed() {
+        const valueInput = document.getElementById('target-site-name').value.trim();
+        if(!valueInput) { alert("দয়া করে সাইটের নাম লিখুন!"); return; }
+        switchActiveView('view-packages');
+    }
+
+    // UI Configuration Mapping
+    function openFinalCheckout(methodTag, systemNumber) {
+        selectedMethodType = methodTag;
+        activeTargetNumber = systemNumber;
+
+        const titleObj = document.getElementById('checkout-title-render');
+        const numberObj = document.getElementById('render-target-num');
+        const priceObj = document.getElementById('render-target-price');
+        const customStepTxt = document.getElementById('step-one-txt');
+
+        priceObj.innerText = activePackagePrice;
+        numberObj.innerText = systemNumber;
+
+        if(methodTag === 'bkash') {
+            titleObj.innerText = "বিকাশ পেমেন্ট ডিটেইলস";
+            customStepTxt.innerText = "*247# ডায়াল করে অথবা bKash অ্যাপে যান।";
+            titleObj.parentElement.style.background = "#ff1f6d";
+        } else if(methodTag === 'nagad') {
+            titleObj.innerText = "নগদ পেমেন্ট ডিটেইলস";
+            customStepTxt.innerText = "*167# ডায়াল করে অথবা নগদ অ্যাপে যান।";
+            titleObj.parentElement.style.background = "#f34f22";
+        } else {
+            titleObj.innerText = "USDT (TRC20) Address";
+            customStepTxt.innerText = "আপনার ট্রাস্ট ওয়ালেট বা বাইন্যান্স অ্যাপে প্রবেশ করুন।";
+            titleObj.parentElement.style.background = "#0d9488";
+        }
+        switchActiveView('view-checkout-form');
+    }
+
+    function handleFileChangeState() {
+        if(document.getElementById('file-system-input').files.length > 0) {
+            document.getElementById('file-ok-banner').style.display = 'block';
+        }
+    }
+
+    // Core Security Key Authorization Routine
+    function attemptKeyLogin() {
+        const userProvidedKey = document.getElementById('access-key-input').value.trim();
+        if(!userProvidedKey) { alert("দয়া করে একটি Access Key প্রদান করুন!"); return; }
+
+        // ডাটাবেজের 'approved_keys' নোডের সাথে ম্যাচ করানো হচ্ছে
+        databaseRef.ref('approved_keys/' + userProvidedKey).once('value', (snapshot) => {
+            if(snapshot.exists()) {
+                alert("লগইন সফল হয়েছে! ভিআইপি সিগন্যাল রুমে আপনাকে স্বাগতম।");
+                switchActiveView('view-predictor');
+            } else {
+                alert("ভুল অথবা মেয়াদোত্তীর্ণ পাসওয়ার্ড! নতুন পাসওয়ার্ড কিনতে 'BUY NOW' অপশনে যান।");
+                switchActiveView('view-warning');
+            }
+        });
+    }
+
+    // File Pipeline Data Injection Logic
+    function uploadCheckoutData() {
+        const clientNameId = document.getElementById('form-user-id').value.trim();
+        const clientTransactionId = document.getElementById('form-trx-id').value.trim();
+        const targetFile = document.getElementById('file-system-input').files[0];
+        const uiTriggerButton = document.getElementById('final-submit-btn');
+
+        if(!clientNameId || !clientTransactionId) { alert("সবগুলো তথ্য সঠিকভাবে পূরণ করুন!"); return; }
+        if(!targetFile) { alert("পেমেন্ট প্রুফ হিসেবে স্ক্রিনশটটি আপলোড করুন!"); return; }
+
+        uiTriggerButton.disabled = true;
+        uiTriggerButton.innerText = "UPLOADING SYSTEM...";
+
+        const storagePathRef = storageRef.ref('verified_proofs/' + Date.now() + '_' + targetFile.name);
+        
+        storagePathRef.put(targetFile).then(snapshot => {
+            snapshot.ref.getDownloadURL().then(generatedDownloadUrl => {
+                
+                uiTriggerButton.innerText = "SYNCING DATA...";
+                const pushTargetRef = databaseRef.ref('payments').push();
+                liveSessionNodeKey = pushTargetRef.key;
+
+                pushTargetRef.set({
+                    userId: clientNameId,
+                    txnId: clientTransactionId,
+                    method: selectedMethodType,
+                    price: activePackagePrice,
+                    duration: activePackageDuration,
+                    screenshot: generatedDownloadUrl,
+                    status: "pending",
+                    timestamp: Date.now()
+                }).then(() => {
+                    switchActiveView('view-pending-gate');
+                    trackLiveApprovalLoop();
+                });
+            });
+        }).catch(error => {
+            alert("Error Processing Pipeline: " + error.message);
+            uiTriggerButton.disabled = false;
+            uiTriggerButton.innerText = "CONFIRM PAYMENT";
+        });
+    }
+
+    // Live Socket Listener loops watching node activation values
+    function trackLiveApprovalLoop() {
+        databaseRef.ref('payments/' + liveSessionNodeKey).on('value', (snapshot) => {
+            if(snapshot.exists()) {
+                const livePayloadData = snapshot.val();
+                if(livePayloadData.status === "approved") {
+                    alert("আপনার পেমেন্ট রিকোয়েস্টটি অ্যাপ্রুভ করা হয়েছে! আপনার জেনারেটেড কি: " + livePayloadData.generatedKey);
+                    switchActiveView('view-predictor');
+                }
+            }
+        });
+    }
+
+    /* =========================================================================
+       PREDICTION ENGINE MATHEMATICAL MATRIX (3 LOW : 1 HIGH STRATEGY)
+    ========================================================================= */
+    function calculateNextAviatorOdds() {
+        const textOddsDisplay = document.getElementById('radar-odds-text');
+        const blockTriggerBtn = document.getElementById('prediction-trigger-btn');
+
+        blockTriggerBtn.disabled = true;
+        textOddsDisplay.innerText = "Loading";
+        textOddsDisplay.className = "live-numerical-odds";
+
+        setTimeout(() => {
+            let processedOdds = 1.00;
+
+            // আপনার চাহিদা অনুযায়ী লজিক: পর পর ৩ রাউন্ড কম সিগন্যাল জেনারেট হলে পরবর্তী রাউন্ডে হাই জ্যাকপট দিবে
+            if(systemLowCounter >= 3) {
+                // High Tier Jackpot Multiplying: ৪ গুণ থেকে শুরু করে ১০ গুণের ওপরে র্যান্ডম প্যাটার্ন
+                const strategicHighChances = [
+                    (Math.random() * 2 + 3.8),  // ৩.৮x থেকে ৫.৮x পরিসীমা
+                    (Math.random() * 3 + 6.2),  // ৬.২x থেকে ৯.২x পরিসীমা
+                    (Math.random() * 4 + 10.1)  // ১০.১x থেকে ১৪.১x পরিসীমা
+                ];
+                processedOdds = strategicHighChances[Math.floor(Math.random() * strategicHighChances.length)];
+                systemLowCounter = 0; // মেমোরি রিসেট
+                textOddsDisplay.className = "live-numerical-odds cyan-glow";
+            } else {
+                // Low Tier Multiplying: ১.১২ থেকে ২.২৪ এর ভেতর বাস্তবসম্মত দশমিক ভ্যালু
+                processedOdds = (Math.random() * 1.1) + 1.14; 
+                systemLowCounter++;
+                textOddsDisplay.className = "live-numerical-odds pink-glow";
+            }
+
+            const parsedStringOdds = processedOdds.toFixed(2) + "x";
+            textOddsDisplay.innerText = parsedStringOdds;
+
+            // Append inside structural logs UI array row
+            const logsTrayRef = document.getElementById('history-badge-row');
+            const newlyCreatedPill = document.createElement('div');
+            newlyCreatedPill.className = `history-pill ${processedOdds >= 3.5 ? 'jackpot' : 'low-cut'}`;
+            newlyCreatedPill.innerText = parsedStringOdds;
+            logsTrayRef.insertBefore(newlyCreatedPill, logsTrayRef.firstChild);
+
+            blockTriggerBtn.disabled = false;
+        }, 2200); // ২.২ সেকেন্ড প্রসেসিং ল্যাগ এনালগ স্পিন লুপ
+    }
+</script>
+</body>
+</html>
